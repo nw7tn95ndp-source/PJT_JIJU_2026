@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: lawfirm
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/lawfirm
+      JWT_SECRET: dev-secret
+      ENCRYPTION_KEY: Q0gwQ0owY2RsQ3hzNUxwMmtIa2ZsRzdvM25pRW5CT0N1YjE0SkxLVT0=
+    depends_on: [db]
+    ports: ["8000:8000"]
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_URL: http://localhost:8000
+    depends_on: [backend]
+    ports: ["5173:5173"]
+
+volumes:
+  pgdata:
